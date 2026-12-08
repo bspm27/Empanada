@@ -65,3 +65,5 @@ for dr in d.get("drafts") or []:
     for p in dr["picks"][:12]:
         print(f"   {p['pick']} {p['player']} {p['pos']} val {p['value']} slot {p['slot_value']} diff {p['diff']} {p['grade']} picker={M.get(p['picker'],{}).get('name')} orig={M.get(p['orig'],{}).get('name')}")
     print("   report:", [(M.get(r["owner"], {}).get("name"), r["value"], r["diff"]) for r in dr["report"][:4]])
+for s in d.get("luck") or []:
+    print(f"Schedule luck {s['season']} through wk {s['through_week']}: " + ", ".join(f"{M.get(t['owner'], {}).get('name', t['owner'])} {t['actual']} vs {t['proj']}" for t in s["teams"]))

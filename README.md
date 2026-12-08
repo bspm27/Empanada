@@ -5,6 +5,7 @@ League history, records and playoff odds for our Sleeper dynasty league, built f
 ## How it works
 - `fetch.py` pulls Sleeper data into `data/raw/` (past seasons are cached between runs)
 - `build.py` turns that into `site/data.json`
+- `schedule_luck.py` (called by `build.py`) re-runs each season under 50,000 random round-robin schedules for the Schedule luck tab
 - `site/index.html` is the page; playoff odds are simulated in the browser
 - `.github/workflows/update.yml` runs both scripts and publishes the page every morning, Tuesday night after MNF, on every push, and on demand from the Actions tab ("Run workflow")
 

@@ -844,6 +844,14 @@ if ktc_today and season_ids:
             })
     draft_results.sort(key=lambda d: d["season"], reverse=True)
 
+# ---------------------------------------------------------------- schedule luck
+from schedule_luck import season_luck  # noqa: E402
+luck = []
+for so in seasons:
+    res = season_luck(load, so, PALOOZA_WEEKS)
+    if res:
+        luck.append(res)
+
 # ---------------------------------------------------------------- write
 out = {
     "generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
@@ -862,6 +870,7 @@ out = {
     "sim": sim,
     "ktc": ktc_out,
     "drafts": draft_results,
+    "luck": luck,
 }
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, separators=(",", ":")))

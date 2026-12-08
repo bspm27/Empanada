@@ -73,6 +73,15 @@ th .arr{font-size:10px;margin-left:3px;color:var(--acc)}
 details summary{cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips span{background:#0f1419;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:#c9d1d9}
 .empty{color:var(--muted);font-style:italic}
+.hm{display:grid;gap:3px}
+.hm-row{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:6px}
+.hm-name{font-size:13px;line-height:1.2;overflow:hidden}.hm-name b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-name small{color:var(--muted);font-size:12px}
+.hm-cells{position:relative;display:grid;gap:2px}
+.hm-c{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;background:#1d252e}
+.hm-c.act{outline:2px solid var(--text);outline-offset:-2px}
+.hm-ev{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--acc2);border-radius:2px;pointer-events:none}
+.hm-ax{color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:520px){.hm-row{grid-template-columns:78px minmax(0,1fr)}.hm-name small{font-size:11px}.hm-c{height:26px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -84,6 +93,12 @@ details summary{cursor:pointer}
     <div class="card"><h2>What if?</h2><p class="note">Pick winners for this week's games and the odds above update.</p><div id="whatif"></div></div>
     <div class="card"><h2>Tank race</h2><p class="note">Non-playoff teams draft in order of lowest max points. Odds come from the same simulation.</p><div class="scroll"><table id="tank"></table></div></div>
     <div class="card"><h2>Standings</h2><div class="scroll"><table id="cur-stand"></table></div></div>
+  </section>
+  <section id="s-luck">
+    <div class="card"><h2>Schedule luck <select id="luck-pick"></select></h2><p class="note" id="luck-note"></p>
+      <div class="legend"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;outline:2px solid var(--text);outline-offset:-2px"></span>Actual record <span style="display:inline-block;width:3px;height:14px;background:var(--acc2);border-radius:2px;margin-left:10px"></span>Projected wins <span style="display:inline-block;width:70px;height:10px;border-radius:5px;margin-left:10px;background:linear-gradient(90deg,#3ddc9714,#3ddc97)"></span>Chance of that win total</div>
+      <div class="hm" id="luck-hm"></div></div>
+    <div class="card"><h2>Luck table</h2><p class="note">Luck is actual wins minus projected wins. "Better" and "Worse" are the share of simulated schedules that give that team a better or worse record than it actually has.</p><div class="scroll"><table id="luck-tbl"></table></div></div>
   </section>
   <section id="s-dynasty">
     <div class="card"><h2>Dynasty rankings</h2><p class="note" id="dyn-note"></p>
@@ -202,7 +217,7 @@ details summary{cursor:pointer}
   </section>
 </main>
 <script>
-const TABS=[["now","This season"],["dynasty","Dynasty"],["drafts","Drafts"],["history","History"],["h2h","Head to head"],["records","Record book"],["moves","Moves"],["money","Money"],["paunch","Schrodinger's Paunch"],["rules","Rules"]];
+const TABS=[["now","This season"],["luck","Schedule luck"],["dynasty","Dynasty"],["drafts","Drafts"],["history","History"],["h2h","Head to head"],["records","Record book"],["moves","Moves"],["money","Money"],["paunch","Schrodinger's Paunch"],["rules","Rules"]];
 let D, whatIf={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -286,6 +301,23 @@ function renderStandings(){
   const sel=$("season-pick");
   sel.innerHTML=[...D.seasons].reverse().map(s=>`<option>${s.season}</option>`).join("");
   const draw=()=>{const s=D.seasons.find(x=>x.season==sel.value);$("season-stand").innerHTML=standTable(s.standings,true)};
+  sel.onchange=draw;draw();
+}
+
+/* ---------- schedule luck ---------- */
+function renderLuck(){
+  const L=D.luck||[];const sel=$("luck-pick");
+  if(!L.length){$("luck-note").textContent="No completed weeks yet.";sel.style.display="none";return}
+  sel.innerHTML=[...L].reverse().map(x=>`<option>${x.season}</option>`).join("");
+  const draw=()=>{
+    const S=L.find(x=>x.season==sel.value),G=S.games,cols=`repeat(${G+1},minmax(0,1fr))`;
+    $("luck-note").textContent=`Each team's chance of every possible record through week ${S.through_week}, across ${S.sims.toLocaleString()} random schedules using the real weekly scores. Points Palooza weeks keep their actual results; every other week is re-drawn so each team plays each opponent once.`+(S.h2h_weeks<S.h2h_slots?` With ${S.h2h_slots-S.h2h_weeks} head-to-head week${S.h2h_slots-S.h2h_weeks>1?"s":""} still to play, each schedule covers ${S.h2h_weeks} of each team's ${S.h2h_slots} opponents.`:"");
+    $("luck-hm").innerHTML=S.teams.map(t=>`<div class="hm-row"><div class="hm-name"><b>${esc(mname(t.owner))}</b><small>${t.actual}-${G-t.actual} · proj ${t.proj.toFixed(1)}</small></div><div class="hm-cells" style="grid-template-columns:${cols}">${t.dist.map((v,k)=>{const a=v>0?Math.min(1,.08+v/40):0;return `<div class="hm-c${k==t.actual?" act":""}" title="${esc(mname(t.owner))}: ${k}-${G-k} = ${v.toFixed(1)}%" style="${a?`background:rgba(61,220,151,${a.toFixed(2)});color:${a>.55?"#0f1419":"var(--text)"}`:""}">${v>=5?Math.round(v):""}</div>`}).join("")}<i class="hm-ev" style="left:${((t.proj+.5)/(G+1)*100).toFixed(2)}%"></i></div></div>`).join("")+
+      `<div class="hm-row"><div class="hm-ax" style="text-align:left">Wins</div><div class="hm-cells" style="grid-template-columns:${cols}">${Array.from({length:G+1},(_,k)=>`<div class="hm-ax">${k}</div>`).join("")}</div></div>`;
+    const sd=x=>(x>0?"+":"")+x.toFixed(1);
+    $("luck-tbl").innerHTML=`<tr><th class="l">Team</th><th>Record</th><th>Proj W</th><th>Luck</th><th>Better</th><th>Worse</th></tr>`+
+      [...S.teams].sort((a,b)=>a.luck-b.luck).map(t=>`<tr><td>${teamCell(t.team,t.owner)}</td><td data-v="${t.actual}">${t.actual}-${G-t.actual}</td><td>${t.proj.toFixed(1)}</td><td data-v="${t.luck}"><b class="${t.luck>=.5?"up":t.luck<=-.5?"down":""}">${sd(t.luck)}</b></td><td>${t.better.toFixed(1)}%</td><td>${t.worse.toFixed(1)}%</td></tr>`).join("");
+  };
   sel.onchange=draw;draw();
 }
 
@@ -478,7 +510,7 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
   document.title=D.league.name+" HQ";
   $("title").textContent=D.league.name;
   $("gen").textContent=`${D.league.seasons[0]}-${D.league.current} · updated ${new Date(D.generated).toLocaleString()}`;
-  tabs();renderWhatIf();renderDynasty();renderDrafts();renderStandings();renderHistory();renderH2H();renderRecords();renderMoves();renderMoney();
+  tabs();renderWhatIf();renderDynasty();renderDrafts();renderStandings();renderLuck();renderHistory();renderH2H();renderRecords();renderMoves();renderMoney();
 }).catch(e=>{document.querySelector("main").innerHTML=`<div class="card">Couldn't load data.json: ${esc(e)}</div>`});
 </script>
 </body>
