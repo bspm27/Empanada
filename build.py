@@ -666,6 +666,17 @@ def pick_now(season, rnd, orig_roster):
     return now_val(pick_slug.get(nm)), None
 
 
+# Stud adjustment for trades: KTC values are roughly additive, but one elite player beats several
+# middling ones (roster spots and starting slots are limited). Each asset is counted at
+# v * (v / 10000) ** STUD_EXP, so a 9,000 player keeps ~95% of his value, a 3,000 player ~55%
+# and a 1,000 player ~32%. Trade winners, "Lost", and the scorecard all use these adjusted values.
+STUD_EXP = 0.5
+
+
+def stud(v):
+    return v * (max(v, 0) / 10000) ** STUD_EXP if v else 0
+
+
 ktc_out = None
 if ktc_today:
     # ---- trade values then vs now
@@ -673,7 +684,7 @@ if ktc_today:
     for tr in trades:
         yymmdd = tr["date"][2:4] + tr["date"][5:7] + tr["date"][8:10] if tr["date"] else None
         for side in tr["sides"]:
-            then_t = now_t = 0
+            then_t = now_t = then_a = now_a = 0
             est = False
             for p in side["players"]:
                 slug = slug_for(p["id"])
@@ -681,19 +692,27 @@ if ktc_today:
                 p["now"] = now_val(slug)
                 then_t += p["then"] or 0
                 now_t += p["now"]
+                then_a += stud(p["then"] or 0)
+                now_a += stud(p["now"])
             for pk in side["picks"]:
                 pk["then"], pk["est"] = pick_then(pk["season"], pk["round"], yymmdd) if yymmdd else (None, True)
                 pk["now"], pk["became"] = pick_now(pk["season"], pk["round"], pk.get("orig_roster"))
                 est = est or pk["est"]
                 then_t += pk["then"] or 0
                 now_t += pk["now"]
+                then_a += stud(pk["then"] or 0)
+                now_a += stud(pk["now"])
             side["then"], side["now"], side["est"] = then_t, now_t, est
+            side["then_adj"], side["now_adj"] = round(then_a), round(now_a)
         n = len(tr["sides"])
         for side in tr["sides"]:
             others = [s for s in tr["sides"] if s is not side]
-            gave_then = sum(s["then"] for s in others) / max(n - 1, 1)
-            gave_now = sum(s["now"] for s in others) / max(n - 1, 1)
-            side["net_then"], side["net_now"] = round(side["then"] - gave_then), round(side["now"] - gave_now)
+            gave_then = sum(s["then_adj"] for s in others) / max(n - 1, 1)
+            gave_now = sum(s["now_adj"] for s in others) / max(n - 1, 1)
+            side["net_then"], side["net_now"] = round(side["then_adj"] - gave_then), round(side["now_adj"] - gave_now)
+            raw_then = sum(s["then"] for s in others) / max(n - 1, 1)
+            raw_now = sum(s["now"] for s in others) / max(n - 1, 1)
+            side["raw_net_then"], side["raw_net_now"] = round(side["then"] - raw_then), round(side["now"] - raw_now)
             sc = scorecard[side["owner"]]
             sc["trades"] += 1
             sc["then"] += side["net_then"]
