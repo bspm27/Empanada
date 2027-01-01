@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>New Year's Day squares</title>
+<meta name="claude:search" content="A football squares pool for three bowl games, the Cotton, Peach and Rose Bowls. It shows a large scoreboard, a 10 by 10 grid, the winner of each quarter and everyone's winnings. Tap a name to highlight that player's squares. Clean white page with each team's colors.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{--ink:#14201a;--soft:#56635c;--line:#d9dfdb;--field:#edf1ee;--flag:#93d5ff;--live:#d3222a;--c:#0c2340;--ci:#fff;--r:#fcd116;--ri:#111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1{font-size:22px;font-weight:800;font-stretch:110%;line-height:1.1}h2{font-size:20px;font-weight:800;font-stretch:108%;line-height:1.2}
+.w{max-width:1080px;margin:auto;padding-inline:16px}
+button,input,summary{font:inherit;min-height:44px}
+button{cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #1768e5;outline-offset:2px}
+.btn{background:var(--field);color:var(--ink);font-weight:650;border-radius:8px;padding:8px 16px}
+.btn:hover{background:#dfe6e1}.btn:active{background:#d0d9d3}
+.pri{background:var(--ink);color:#fff}.pri:hover{background:#2b3a32}
+.soft{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px 10px}
+#pot{font-weight:650;white-space:nowrap}
+#tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--field);border-radius:10px;padding:4px}
+#tabs button{background:none;color:var(--soft);border-radius:7px;padding:6px 2px;font-weight:650;font-size:15px;line-height:1.25;min-height:52px}
+#tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #14201a40}
+#tabs small{display:block;font-size:13px;font-weight:500}#tabs .on{color:var(--live);font-weight:700}
+#bug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+#bug>div{padding:14px 16px 12px;display:grid;justify-items:center;text-align:center}
+#bug>div:first-child{background:var(--c);color:var(--ci)}#bug>div:last-child{background:var(--r);color:var(--ri)}
+#bug span{font-weight:700;font-size:17px;line-height:1.2}#bug b{font-size:clamp(58px,17vw,92px);line-height:1;font-weight:850;font-stretch:88%;font-variant-numeric:tabular-nums}
+#now{background:var(--ink);color:#fff;text-align:center;padding:10px 16px;font-weight:600;min-height:44px}
+#now em{font-style:normal;color:var(--flag)}
+#pay{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
+#pay>div{text-align:center;padding:10px 2px;border-left:1px solid var(--line);line-height:1.3;font-size:14px}
+#pay>div:first-child{border:0}#pay b{display:block;font-size:15px;font-stretch:85%;line-height:1.15;overflow-wrap:anywhere}
+#pay .done{background:var(--field)}#pay .nx{color:var(--soft)}
+</style>
+<header><div class="w"><h1>New Year's Day squares</h1><p id="pot"></p></div><div class="w"><div id="tabs" role="group" aria-label="Choose a game"></div></div></header>
+<div id="bug"></div><p id="now" role="status">Loading the board</p>
+<div class="w"><div id="pay"></div></div>
+<style>
+main{display:grid;gap:32px;padding-block:22px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+#who{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 14px;margin-inline:-16px;scrollbar-width:none}
+#who button{flex:none;border-radius:22px;background:var(--field);color:var(--ink);padding:6px 16px;font-weight:600}
+#who button[aria-pressed=true]{background:var(--flag);font-weight:750}
+@media(min-width:860px){#who{flex-wrap:wrap}}
+#top{background:var(--c);color:var(--ci);text-align:center;font-weight:700;padding:5px;margin-left:28px;border-radius:8px 8px 0 0}
+#mid{display:grid;grid-template-columns:28px minmax(0,1fr)}
+#side{background:var(--r);color:var(--ri);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-weight:700;line-height:28px;border-radius:0 8px 8px 0}
+#grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+#grid>*{aspect-ratio:1;min-height:0;padding:0;display:grid;place-items:center;border-radius:0;background:#fff;color:var(--ink);font-weight:600;font-stretch:80%;font-size:clamp(13px,3.5vw,17px);line-height:1}
+#grid .d{font-weight:850;font-size:clamp(16px,4.4vw,22px);font-stretch:95%}#grid .dc{background:var(--c);color:var(--ci)}#grid .dr{background:var(--r);color:var(--ri)}
+#grid .me{background:var(--flag);font-weight:800}#grid .win{background:var(--ink);color:#fff;font-weight:800}#grid .win.me{color:var(--flag)}
+#grid .live{position:relative;z-index:1;outline:3px solid var(--live);outline-offset:-1px;font-weight:800}
+#key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}#key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);min-height:48px;padding:4px 8px;margin-inline:-8px}
+.ln.me{background:#e2f4ff}.ln b{font-variant-numeric:tabular-nums}
+details{border-bottom:1px solid var(--line);margin-top:20px}summary{font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:24px;font-weight:400}details[open] summary::after{content:"\2212"}
+details p,details ul{margin:0 0 14px;padding-left:0}details li{margin:0 0 6px 18px}
+/*HOSTCSS*/
+</style>
+<main class="w"><section><h2>Find your squares</h2><div id="who" role="group" aria-label="Highlight a player"></div>
+<div id="top"></div><div id="mid"><div id="side"></div><div id="grid"></div></div>
+<div id="key" class="soft"><span><i style="background:var(--flag)"></i>Selected player</span><span><i style="outline:3px solid var(--live);outline-offset:-3px"></i>Winning now</span><span><i style="background:var(--ink)"></i>Won</span></div>
+<p id="tap" class="soft" role="status" style="min-height:22px;margin-top:6px"></p></section>
+<section><!--HOST--><h2>Winnings</h2><div id="people" style="margin-top:6px"></div><p class="soft" id="upd" style="margin-top:12px"></p>
+<details><summary>How it works</summary><ul>
+<li>Match the last digit of each team's score to find the winning square.</li>
+<li>Each game pays $20 after every quarter and $20 for the final score.</li>
+<li>With no overtime, the 4th quarter and final are the same score, so that square wins $40.</li>
+<li>Squares cost $1 per game. Each game has its own $100 pot and its own random numbers, so your squares move.</li></ul></details></section></main>
+<script type="module">
+{
+const t5=[20,20,20,20,20];
+const G=[{k:'cotton',n:'Cotton Bowl',t:'11:00 AM',c:'Notre Dame',r:'Iowa',cc:'#0c2340',ci:'#fff',rc:'#fcd116',ri:'#111',p:t5},
+{k:'peach',n:'Peach Bowl',t:'3:00 PM',c:'Georgia',r:'BYU',cc:'#ba0c2f',ci:'#fff',rc:'#0a2f78',ri:'#fff',p:t5},
+{k:'rose',n:'Rose Bowl',t:'7:00 PM',c:'Wake Forest',r:'Texas',cc:'#1d1a14',ci:'#e6c35c',rc:'#b85400',ri:'#fff',p:t5}];
+const Q=['1st','2nd','3rd','4th','Final'];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const put=(i,h)=>{const e=$(i);if(e._h!==h){e._h=h;e.innerHTML=h}};
+let S={players:[],sq:{},dig:{},sc:{}},g=0,sel=null,picked=false,live={},feed='';
+try{sel=localStorage.getItem('squares-me')}catch(_){}
+const locked=()=>!!S.dig['cotton-c'],sold=()=>Object.keys(S.sq).length,P=id=>S.players.find(p=>p.id===id);
+const money=n=>'$'+(Number.isInteger(+n.toFixed(2))?n.toFixed(0):n.toFixed(2));
+const ini=p=>{const w=p.name.trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean);const f=x=>(x.length>1?x[0][0]+x[1][0]:x[0].slice(0,2)).toUpperCase();const a=f(w);
+ const same=S.players.filter(o=>f(o.name.trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean))===a);return same.length>1?a[0]+(same.indexOf(p)+1):a};
+function results(){let carry=0;const pot=sold(),out=[];
+ for(const x of G)for(let q=0;q<5;q++){const a=S.sc[`${x.k}-${q}-c`],b=S.sc[`${x.k}-${q}-r`];
+  const base=pot*x.p[q]/100;
+  if(!locked()||a==null||b==null){out.push({k:x.k,q,base});continue}
+  const i=S.dig[x.k+'-r'].indexOf(b%10)*10+S.dig[x.k+'-c'].indexOf(a%10),p=P(S.sq[i]),amt=base+carry;
+  carry=p?0:amt;out.push({k:x.k,q,base,i,p,amt,done:true,a,b})}
+ return{out,carry}}
+
+const cell=(x,a,b)=>S.dig[x.k+'-r'].indexOf(b%10)*10+S.dig[x.k+'-c'].indexOf(a%10);
+const pick=id=>{sel=sel===id?null:id;try{sel?localStorage.setItem('squares-me',sel):localStorage.removeItem('squares-me')}catch(_){}draw()};
+function draw(){const L=locked(),{out,carry}=results();
+ if(!picked){const i=G.findIndex(x=>live[x.k]?.state==='in'),j=G.findIndex(x=>live[x.k]?.state!=='post');g=i>=0?i:j>=0?j:2}
+ const x=G[g],v=live[x.k],on=v&&v.state!=='pre',mine=out.filter(o=>o.k===x.k),st=document.documentElement.style;
+ st.setProperty('--c',x.cc);st.setProperty('--ci',x.ci);st.setProperty('--r',x.rc);st.setProperty('--ri',x.ri);
+ $('pot').textContent=money(sold()*3)+' pot';
+ put('tabs',G.map((y,i)=>{const l=live[y.k],s=l?.state;return`<button data-g="${i}" aria-pressed="${i===g}">${y.n}<small class="${s==='in'?'on':''}">${s==='in'?`Live ${l.c}-${l.r}`:s==='post'?`Final ${l.c}-${l.r}`:y.t}</small></button>`}).join(''));
+ put('bug',[[x.c,v?.c],[x.r,v?.r]].map(([n,s])=>`<div><span>${n}</span><b>${on?s:'0'}</b></div>`).join(''));
+ const li=L&&v?.state==='in'?cell(x,v.c,v.r):-1,lp=P(S.sq[li]);
+ put('now',!on?(L?`Kickoff ${x.t} Central`:`${100-sold()} squares left`):v.state==='post'?'Final score':`${esc(v.detail)}${li>=0?`. <em>${lp?esc(lp.name):'An unsold square'}</em> is winning now`:''}`);
+ const nx=mine.find(o=>!o.done)?.q;
+ put('pay',mine.map(o=>`<div class="${o.done?'done':'nx'}">${Q[o.q]}${o.done?`<b>${o.p?esc(o.p.name):'Unsold'}</b>${o.a}-${o.b}<br>${o.p?money(o.amt):'rolls'}`:`<b>${money(o.base)}</b>${on&&o.q===nx?'Up next':'&nbsp;'}`}</div>`).join(''));
+ put('who',S.players.map(p=>`<button data-p="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.name)}</button>`).join('')||'<span class="soft">No players yet</span>');
+ $('top').textContent=x.c;$('side').textContent=x.r;
+ const wins=new Set(mine.filter(o=>o.done).map(o=>o.i));
+ let h='<span></span>';for(let i=0;i<10;i++)h+=`<span class="d dc">${L?i:'?'}</span>`;
+ for(let r=0;r<10;r++){h+=`<span class="d dr">${L?r:'?'}</span>`;for(let c=0;c<10;c++){
+  const i=L?cell(x,c,r):r*10+c,p=P(S.sq[i]);
+  h+=`<button data-i="${i}" class="${p&&p.id===sel?'me ':''}${wins.has(i)?'win ':''}${i===li?'live':''}" aria-label="${L?`${x.c} ${c}, ${x.r} ${r}, `:''}${p?esc(p.name):'open'}">${p?esc(ini(p)):''}</button>`}}
+ put('grid',h);
+ const won={};out.forEach(o=>{if(o.p)won[o.p.id]=(won[o.p.id]||0)+o.amt});
+ put('people',[...S.players].sort((a,b)=>(won[b.id]||0)-(won[a.id]||0)).map(p=>person(p,won[p.id]||0)).join('')+(carry&&out[14].done?`<p class="soft">${money(carry)} unclaimed. Split it among the winners.</p>`:''));
+ $('upd').textContent=feed;extra()}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){document.activeElement?.blur();g=+b.dataset.g;picked=true;$('tap').textContent='';draw()}};
+$('who').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
+$('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('tap').textContent=b.getAttribute('aria-label');const o=S.sq[b.dataset.i];if(o&&o!==sel)pick(o)};
+
+const person=(p,w)=>`<div class="ln${p.id===sel?' me':''}"><span>${esc(p.name)}</span><b>${money(w)}</b></div>`,extra=()=>{};
+// Quarter q (0-3) counts once it has ended. Index 4 is the final score, including overtime.
+function read(ev){const m=ev.competitions[0],t=ev.status||m.status,n=c=>c.team.location;
+ for(const x of G){const a=m.competitors.find(c=>n(c)===x.c),b=m.competitors.find(c=>n(c)===x.r);if(!a||!b)continue;
+  const st=t.type.state,per=t.period||0,brk=/END_PERIOD|HALFTIME/.test(t.type.name);
+  live[x.k]={c:+a.score||0,r:+b.score||0,state:st,detail:t.type.shortDetail||t.type.detail||''};
+  if(st==='pre')continue;
+  for(let q=0;q<4;q++){if(!(st==='post'&&t.type.completed||per>q+1||per===q+1&&brk))continue;
+   const sum=c=>(c.linescores||[]).length>q?c.linescores.slice(0,q+1).reduce((s,l)=>s+Number(l.value??l.displayValue),0):NaN,A=sum(a),B=sum(b);
+   if(Number.isFinite(A)&&Number.isFinite(B)){S.sc[`${x.k}-${q}-c`]=A;S.sc[`${x.k}-${q}-r`]=B}}
+  if(t.type.completed){S.sc[x.k+'-4-c']=+a.score;S.sc[x.k+'-4-r']=+b.score}}}
+async function poll(){if(document.hidden)return;
+ try{const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20270101&groups=80',{cache:'no-store'});if(!r.ok)throw 0;
+  const d=await r.json();d.events.forEach(read);feed='Scores from ESPN, checked '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+''}
+ catch(_){feed="Can't reach live scores right now. Retrying every 30 seconds."}draw()}
+async function board(){try{const r=await fetch('board.json?'+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();S={players:d.players||[],sq:d.sq||{},dig:d.dig||{},sc:{...(d.sc||{}),...S.sc}}}}catch(_){}draw()}
+await board();await poll();
+setInterval(poll,30000);setInterval(()=>{if(!locked())board()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
+</script></body></html>
