@@ -50,7 +50,7 @@ main{display:grid;gap:32px;padding-block:22px 48px;grid-template-columns:minmax(
 #who{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 14px;margin-inline:-16px;scrollbar-width:none}
 #who button{flex:none;border-radius:22px;background:var(--field);color:var(--ink);padding:6px 16px;font-weight:600}
 #who button[aria-pressed=true]{background:var(--flag);font-weight:750}
-@media(min-width:860px){#who{flex-wrap:wrap}}
+@media(min-width:860px){#who{scrollbar-width:thin}}
 #top{background:var(--c);color:var(--ci);text-align:center;font-weight:700;padding:5px;margin-left:28px;border-radius:8px 8px 0 0}
 #mid{display:grid;grid-template-columns:28px minmax(0,1fr)}
 #side{background:var(--r);color:var(--ri);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-weight:700;line-height:28px;border-radius:0 8px 8px 0}
@@ -61,7 +61,7 @@ main{display:grid;gap:32px;padding-block:22px 48px;grid-template-columns:minmax(
 #grid .live{position:relative;z-index:1;outline:3px solid var(--live);outline-offset:-1px;font-weight:800}
 #mode{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--field);border-radius:10px;padding:4px;margin-bottom:12px}
 #mode button{background:none;color:var(--soft);border-radius:7px;padding:6px 18px;font-weight:650}#mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #14201a40}
-#cap{margin-bottom:10px;max-width:60ch}#who small{font-size:14px;font-weight:700;margin-left:6px}
+#cap{margin-top:10px;max-width:60ch}#who small{font-size:14px;font-weight:700;margin-left:6px}
 #grid .od{font-size:clamp(11px,3.1vw,15px);font-weight:700}#grid .od.me{outline:3px solid var(--ink);outline-offset:-2px;position:relative;z-index:1}
 #grid .od.live{outline:3px solid var(--live);outline-offset:-1px;z-index:2}
 #key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}#key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
@@ -72,9 +72,9 @@ details p,details ul{margin:0 0 14px;padding-left:0}details li{margin:0 0 6px 18
 /*HOSTCSS*/
 </style>
 <main class="w"><section><h2>Find your squares</h2><div id="who" role="group" aria-label="Highlight a player"></div>
-<div id="mode" role="group" aria-label="What the squares show" hidden><button data-m="0">Names</button><button data-m="1">Odds</button></div><p id="cap" class="soft" hidden></p>
+<div id="mode" role="group" aria-label="What the squares show" hidden><button data-m="0">Names</button><button data-m="1">Odds</button></div>
 <div id="top"></div><div id="mid"><div id="side"></div><div id="grid"></div></div>
-<div id="key" class="soft"><span><i style="background:var(--flag)"></i>Selected player</span><span><i style="outline:3px solid var(--live);outline-offset:-3px"></i>Winning now</span><span><i style="background:var(--ink)"></i>Won</span></div>
+<p id="cap" class="soft" hidden></p><div id="key" class="soft"><span><i style="background:var(--flag)"></i>Selected player</span><span><i style="outline:3px solid var(--live);outline-offset:-3px"></i>Winning now</span><span><i style="background:var(--ink)"></i>Won</span></div>
 <p id="tap" class="soft" role="status" style="min-height:22px;margin-top:6px"></p></section>
 <section><!--HOST--><h2>Winnings</h2><div id="people" style="margin-top:6px"></div><p class="soft" id="upd" style="margin-top:12px"></p>
 <details><summary>How it works</summary><ul>
