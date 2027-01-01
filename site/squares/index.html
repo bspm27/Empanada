@@ -153,7 +153,7 @@ async function scoop(x,was){const v=live[x.k];if(!v||v.state!=='in')return;const
  if(was&&was.state==='in'&&was.c+was.r!==v.c+v.r&&(!n||n.key!==key)){const pat=v.c+v.r-was.c-was.r<3&&n&&n.per===v.per&&n.a.c===was.c&&n.a.r===was.r&&was.c+was.r-n.b.c-n.b.r===6;
   news[x.k]={key,b:pat?n.b:{c:was.c,r:was.r},a:{c:v.c,r:v.r},per:v.per,sec:v.sec}}}
 const pct=p=>p>=.995?'99%':p>=.01?Math.round(p*100)+'%':p>=.001?'<1':'';
-const pick=id=>{sel=sel===id?null:id;try{sel?localStorage.setItem('squares-me',sel):localStorage.removeItem('squares-me')}catch(_){}draw()};
+const pick=id=>{sel=sel===id?null:id;try{sel?localStorage.setItem('squares-me',sel):localStorage.removeItem('squares-me')}catch(_){}const w=$('who'),f=w.contains(document.activeElement);draw();w.scrollLeft=0;if(f)w.querySelector(`[data-p="${CSS.escape(id)}"]`)?.focus({preventScroll:true})};
 function draw(){const L=locked(),{out,carry}=results();
  if(!picked){const i=G.findIndex(x=>live[x.k]?.state==='in'),j=G.findIndex(x=>live[x.k]?.state!=='post');g=i>=0?i:j>=0?j:2}
  const x=G[g],v=live[x.k],on=v&&v.state!=='pre',mine=out.filter(o=>o.k===x.k),st=document.documentElement.style;
@@ -168,7 +168,7 @@ function draw(){const L=locked(),{out,carry}=results();
  put('pay',mine.map(o=>`<div class="${o.done?'done':'nx'}">${Q[o.q]}${o.done?`<b>${o.p?esc(o.p.name):'Unsold'}</b>${o.a}-${o.b}<br>${o.p?money(o.amt):'rolls'}`:`<b>${money(o.base)}</b>${on&&o.q===nx?'Up next':'&nbsp;'}`}</div>`).join(''));
  const ch=chances(x),od=odds&&ch;$('mode').hidden=!ch;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===(od?1:0)));
  $('cap').hidden=!od;$('key').hidden=!!od;if(od)$('cap').textContent=`Chance of winning the ${Q[ch.q]} quarter, from the score, time left and field position. Darker is more likely.${ch.dv?` ${ch.dv.s==='c'?x.c:x.r} has the ball, ${ch.dv.ytg} yard${ch.dv.ytg===1?'':'s'} from the end zone.`:''}`;
- put('who',(od?[...S.players].sort((a,b)=>(ch.by[b.id]||0)-(ch.by[a.id]||0)):S.players).map(p=>`<button data-p="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.name)}${od?`<small>${pct(ch.by[p.id]||0)||'0%'}</small>`:''}</button>`).join('')||'<span class="soft">No players yet</span>');
+ put('who',[...S.players].sort((a,b)=>(b.id===sel)-(a.id===sel)||(od?(ch.by[b.id]||0)-(ch.by[a.id]||0):0)).map(p=>`<button data-p="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.name)}${od?`<small>${pct(ch.by[p.id]||0)||'0%'}</small>`:''}</button>`).join('')||'<span class="soft">No players yet</span>');
  $('top').textContent=x.c;$('side').textContent=x.r;
  const wins=new Set(mine.filter(o=>o.done).map(o=>o.i));
  let h='<span></span>';for(let i=0;i<10;i++)h+=`<span class="d dc">${L?i:'?'}</span>`;
