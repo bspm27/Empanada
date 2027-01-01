@@ -55,6 +55,11 @@ main{display:grid;gap:32px;padding-block:22px 48px;grid-template-columns:minmax(
 #grid .d{font-weight:850;font-size:clamp(16px,4.4vw,22px);font-stretch:95%}#grid .dc{background:var(--c);color:var(--ci)}#grid .dr{background:var(--r);color:var(--ri)}
 #grid .me{background:var(--flag);font-weight:800}#grid .win{background:var(--ink);color:#fff;font-weight:800}#grid .win.me{color:var(--flag)}
 #grid .live{position:relative;z-index:1;outline:3px solid var(--live);outline-offset:-1px;font-weight:800}
+#mode{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--field);border-radius:10px;padding:4px;margin-bottom:12px}
+#mode button{background:none;color:var(--soft);border-radius:7px;padding:6px 18px;font-weight:650}#mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #14201a40}
+#cap{margin-bottom:10px;max-width:60ch}#who small{font-size:14px;font-weight:700;margin-left:6px}
+#grid .od{font-size:clamp(11px,3.1vw,15px);font-weight:700}#grid .od.me{outline:3px solid var(--ink);outline-offset:-2px;position:relative;z-index:1}
+#grid .od.live{outline:3px solid var(--live);outline-offset:-1px;z-index:2}
 #key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}#key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);min-height:48px;padding:4px 8px;margin-inline:-8px}
 .ln.me{background:#e2f4ff}.ln b{font-variant-numeric:tabular-nums}
@@ -63,6 +68,7 @@ details p,details ul{margin:0 0 14px;padding-left:0}details li{margin:0 0 6px 18
 /*HOSTCSS*/
 </style>
 <main class="w"><section><h2>Find your squares</h2><div id="who" role="group" aria-label="Highlight a player"></div>
+<div id="mode" role="group" aria-label="What the squares show" hidden><button data-m="0">Names</button><button data-m="1">Odds</button></div><p id="cap" class="soft" hidden></p>
 <div id="top"></div><div id="mid"><div id="side"></div><div id="grid"></div></div>
 <div id="key" class="soft"><span><i style="background:var(--flag)"></i>Selected player</span><span><i style="outline:3px solid var(--live);outline-offset:-3px"></i>Winning now</span><span><i style="background:var(--ink)"></i>Won</span></div>
 <p id="tap" class="soft" role="status" style="min-height:22px;margin-top:6px"></p></section>
@@ -73,7 +79,7 @@ details p,details ul{margin:0 0 14px;padding-left:0}details li{margin:0 0 6px 18
 <li>With no overtime, the 4th quarter and final are the same score, so that square wins $40.</li>
 <li>Squares cost $1 per game. Each game has its own $100 pot and its own random numbers, so your squares move.</li></ul></details></section></main>
 <script type="module">
-{
+{const ODDS=true;
 const t5=[20,20,20,20,20];
 const G=[{k:'cotton',n:'Cotton Bowl',t:'11:00 AM',c:'Notre Dame',r:'Iowa',cc:'#0c2340',ci:'#fff',rc:'#fcd116',ri:'#111',p:t5},
 {k:'peach',n:'Peach Bowl',t:'3:00 PM',c:'Georgia',r:'BYU',cc:'#ba0c2f',ci:'#fff',rc:'#0a2f78',ri:'#fff',p:t5},
@@ -81,7 +87,7 @@ const G=[{k:'cotton',n:'Cotton Bowl',t:'11:00 AM',c:'Notre Dame',r:'Iowa',cc:'#0
 const Q=['1st','2nd','3rd','4th','Final'];
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const put=(i,h)=>{const e=$(i);if(e._h!==h){e._h=h;e.innerHTML=h}};
-let S={players:[],sq:{},dig:{},sc:{}},g=0,sel=null,picked=false,live={},feed='';
+let S={players:[],sq:{},dig:{},sc:{}},g=0,sel=null,picked=false,live={},feed='',odds=false;
 try{sel=localStorage.getItem('squares-me')}catch(_){}
 const locked=()=>!!S.dig['cotton-c'],sold=()=>Object.keys(S.sq).length,P=id=>S.players.find(p=>p.id===id);
 const money=n=>'$'+(Number.isInteger(+n.toFixed(2))?n.toFixed(0):n.toFixed(2));
@@ -96,6 +102,16 @@ function results(){let carry=0;const pot=sold(),out=[];
  return{out,carry}}
 
 const cell=(x,a,b)=>S.dig[x.k+'-r'].indexOf(b%10)*10+S.dig[x.k+'-c'].indexOf(a%10);
+// Chance each square wins the quarter in progress (or the next one), from the score, the clock and pregame betting lines.
+const EXP={cotton:[27.5,17],peach:[33.5,16],rose:[21.25,24.25]},SHARE=[.21,.3,.22,.27];
+function chances(x){const v=live[x.k];if(!ODDS||!locked()||!v||v.state==='post')return null;
+ let q=0,left=1;if(v.state==='in'){if(v.per>4||v.per===4&&v.brk)return null;q=v.brk?v.per:Math.max(v.per,1)-1;left=v.brk?1:Math.min(1,v.sec/900)}
+ const add=m=>{const td=m/8.23*SHARE[q]*left,fg=td*.42,o=[];
+  for(let d=0;d<10;d++){let p=0;for(let k=0;k<10;k++){const w=2*Math.PI*k/10,re=td*(.945*Math.cos(7*w)+.04*Math.cos(6*w)+.015*Math.cos(8*w)-1)+fg*(Math.cos(3*w)-1),im=td*(.945*Math.sin(7*w)+.04*Math.sin(6*w)+.015*Math.sin(8*w))+fg*Math.sin(3*w);p+=Math.exp(re)*Math.cos(im-w*d)}o.push(Math.max(0,p/10))}return o};
+ const A=add(EXP[x.k][0]),B=add(EXP[x.k][1]),by={},at=(c,r)=>A[(c-v.c%10+10)%10]*B[(r-v.r%10+10)%10];
+ for(let r=0;r<10;r++)for(let c=0;c<10;c++){const o=S.sq[cell(x,c,r)];by[o]=(by[o]||0)+at(c,r)}
+ return{q,at,by}}
+const pct=p=>p>=.995?'99%':p>=.01?Math.round(p*100)+'%':p>=.001?'<1':'';
 const pick=id=>{sel=sel===id?null:id;try{sel?localStorage.setItem('squares-me',sel):localStorage.removeItem('squares-me')}catch(_){}draw()};
 function draw(){const L=locked(),{out,carry}=results();
  if(!picked){const i=G.findIndex(x=>live[x.k]?.state==='in'),j=G.findIndex(x=>live[x.k]?.state!=='post');g=i>=0?i:j>=0?j:2}
@@ -108,18 +124,23 @@ function draw(){const L=locked(),{out,carry}=results();
  put('now',!on?(L?`Kickoff ${x.t} Central`:`${100-sold()} squares left`):v.state==='post'?'Final score':`${esc(v.detail)}${li>=0?`. <em>${lp?esc(lp.name):'An unsold square'}</em> is winning now`:''}`);
  const nx=mine.find(o=>!o.done)?.q;
  put('pay',mine.map(o=>`<div class="${o.done?'done':'nx'}">${Q[o.q]}${o.done?`<b>${o.p?esc(o.p.name):'Unsold'}</b>${o.a}-${o.b}<br>${o.p?money(o.amt):'rolls'}`:`<b>${money(o.base)}</b>${on&&o.q===nx?'Up next':'&nbsp;'}`}</div>`).join(''));
- put('who',S.players.map(p=>`<button data-p="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.name)}</button>`).join('')||'<span class="soft">No players yet</span>');
+ const ch=chances(x),od=odds&&ch;$('mode').hidden=!ch;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===(od?1:0)));
+ $('cap').hidden=!od;$('key').hidden=!!od;if(od)$('cap').textContent=`Chance of winning the ${Q[ch.q]} quarter from the current score and time left. Darker is more likely.`;
+ put('who',(od?[...S.players].sort((a,b)=>(ch.by[b.id]||0)-(ch.by[a.id]||0)):S.players).map(p=>`<button data-p="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.name)}${od?`<small>${pct(ch.by[p.id]||0)||'0%'}</small>`:''}</button>`).join('')||'<span class="soft">No players yet</span>');
  $('top').textContent=x.c;$('side').textContent=x.r;
  const wins=new Set(mine.filter(o=>o.done).map(o=>o.i));
  let h='<span></span>';for(let i=0;i<10;i++)h+=`<span class="d dc">${L?i:'?'}</span>`;
  for(let r=0;r<10;r++){h+=`<span class="d dr">${L?r:'?'}</span>`;for(let c=0;c<10;c++){
   const i=L?cell(x,c,r):r*10+c,p=P(S.sq[i]);
+  if(od){const z=ch.at(c,r),t=Math.min(1,Math.sqrt(z/.3)),w=(a,b)=>Math.round(a+(b-a)*t);
+   h+=`<button data-i="${i}" class="od ${p&&p.id===sel?'me ':''}${i===li?'live':''}" style="background:rgb(${w(255,10)},${w(255,70)},${w(255,140)});color:${t>.55?'#fff':'#14201a'}" aria-label="${x.c} ${c}, ${x.r} ${r}, ${p?esc(p.name):'open'}, ${z<.01?'under 1':Math.round(z*100)}% chance">${pct(z)}</button>`;continue}
   h+=`<button data-i="${i}" class="${p&&p.id===sel?'me ':''}${wins.has(i)?'win ':''}${i===li?'live':''}" aria-label="${L?`${x.c} ${c}, ${x.r} ${r}, `:''}${p?esc(p.name):'open'}">${p?esc(ini(p)):''}</button>`}}
  put('grid',h);
  const won={};out.forEach(o=>{if(o.p)won[o.p.id]=(won[o.p.id]||0)+o.amt});
  put('people',[...S.players].sort((a,b)=>(won[b.id]||0)-(won[a.id]||0)).map(p=>person(p,won[p.id]||0)).join('')+(carry&&out[14].done?`<p class="soft">${money(carry)} unclaimed. Split it among the winners.</p>`:''));
  $('upd').textContent=feed;extra()}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){document.activeElement?.blur();g=+b.dataset.g;picked=true;$('tap').textContent='';draw()}};
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){odds=b.dataset.m==='1';draw()}};
 $('who').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
 $('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('tap').textContent=b.getAttribute('aria-label');const o=S.sq[b.dataset.i];if(o&&o!==sel)pick(o)};
 
@@ -128,7 +149,7 @@ const person=(p,w)=>`<div class="ln${p.id===sel?' me':''}"><span>${esc(p.name)}<
 function read(ev){const m=ev.competitions[0],t=ev.status||m.status,n=c=>c.team.location;
  for(const x of G){const a=m.competitors.find(c=>n(c)===x.c),b=m.competitors.find(c=>n(c)===x.r);if(!a||!b)continue;
   const st=t.type.state,per=t.period||0,brk=/END_PERIOD|HALFTIME/.test(t.type.name);
-  live[x.k]={c:+a.score||0,r:+b.score||0,state:st,detail:t.type.shortDetail||t.type.detail||''};
+  live[x.k]={c:+a.score||0,r:+b.score||0,state:st,per,brk,sec:(s=>s.length>1?+s[0]*60+ +s[1]:+s[0]||0)(String(t.displayClock||'0:00').split(':')),detail:t.type.shortDetail||t.type.detail||''};
   if(st==='pre')continue;
   for(let q=0;q<4;q++){if(!(st==='post'&&t.type.completed||per>q+1||per===q+1&&brk))continue;
    const sum=c=>(c.linescores||[]).length>q?c.linescores.slice(0,q+1).reduce((s,l)=>s+Number(l.value??l.displayValue),0):NaN,A=sum(a),B=sum(b);
