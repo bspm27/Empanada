@@ -188,10 +188,10 @@ $('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('tap')
 
 const person=(p,w)=>`<div class="ln${p.id===sel?' me':''}"><span>${esc(p.name)}</span><b>${money(w)}</b></div>`,extra=()=>{};
 // Who has the ball and how far they have to go. ESPN measures yardLine from the home team's goal line.
-function spot(s,a,b){if(!s||!(s.down>=1&&s.down<=4))return null;const id=String(s.possession||s.lastPlay?.end?.team?.id||''),o=id===String(a.id)?a:id===String(b.id)?b:null;if(!o)return null;
+function spot(s,a,b){const stop=s&&s.down===0&&s.possession&&/time.?out|warning|penalty/i.test(s.lastPlay?.type?.text||'');if(!s||!stop&&!(s.down>=1&&s.down<=4))return null;const id=String(s.possession||s.lastPlay?.end?.team?.id||''),o=id===String(a.id)?a:id===String(b.id)?b:null;if(!o)return null;
  const d=o===a?b:a,m=/^(\S+)\s+(\d+)$/.exec(s.possessionText||'');let z=m?(m[1]===d.team.abbreviation?+m[2]:m[1]===o.team.abbreviation?100-m[2]:NaN):NaN;
  if(!Number.isFinite(z))z=o.homeAway==='home'?100-s.yardLine:+s.yardLine;if(!(z>=1&&z<=99))return null;
- return{s:o===a?'c':'r',ytg:z,down:s.down,dist:s.distance>0?s.distance:10}}
+ return{s:o===a?'c':'r',ytg:z,down:s.down||1,dist:s.distance>0?s.distance:10}}
 // Quarter q (0-3) counts once it has ended. Index 4 is the final score, including overtime.
 function read(ev){const m=ev.competitions[0],t=ev.status||m.status,n=c=>c.team.location;
  for(const x of G){const a=m.competitors.find(c=>n(c)===x.c),b=m.competitors.find(c=>n(c)===x.r);if(!a||!b)continue;
