@@ -123,7 +123,7 @@ function drive(d,q,secs,m){const z=d.ytg;let td=line(TDP,z)*(m/24)**.35,fg=line(
  else{const k=(d.down===2?.92:d.down===3?.74:1)*(d.dist>10?.85:d.dist<=3&&d.down>1?1.1:1),n=td*k;if(z<=38)fg+=Math.max(0,td-n)*.6;td=n}
  td=Math.min(td,.93);fg=Math.min(fg,.97-td);
  const need=d.down===4?6:18+z*2.1,fin=1-Math.exp(-2*secs/need),late=q===1||q===3;
- const fq=late&&z<=35&&secs>3?1:fin;fg=fg*fq+(late&&z<=35&&secs>3?td*(1-fin)*.5:0);td*=fin;return{td,fg,used:Math.min(secs,need*.8)}}
+ const fq=late&&z<=35&&secs>3?1:fin;fg=fg*fq+(late&&z<=35&&secs>3?td*(1-fin)*.5:0);td*=fin;return{td,fg,used:Math.min(secs*.65,need*.8)}}
 function chances(x,v=live[x.k],t=trying(x)){if(!ODDS||!locked()||!v||v.state==='post')return null;
  let q=0,left=1;if(v.state==='in'){if(v.per>4||v.per===4&&v.brk)return null;q=v.brk?v.per:Math.max(v.per,1)-1;left=v.brk?1:Math.min(1,v.sec/900)}
  const dv=!t&&v.state==='in'&&!v.brk?v.drv:null,D=dv&&drive(dv,q,left*900,EXP[x.k][dv.s==='c'?0:1]);if(D)left=Math.max(0,left-D.used/900);
