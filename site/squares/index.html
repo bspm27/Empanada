@@ -109,16 +109,21 @@ const cell=(x,a,b)=>S.dig[x.k+'-r'].indexOf(b%10)*10+S.dig[x.k+'-c'].indexOf(a%1
 // Chance each square wins the quarter in progress (or the next one), from the score, the clock and pregame betting lines.
 const EXP={cotton:[27.5,17],peach:[33.5,16],rose:[21.25,24.25]},SHARE=[.21,.3,.22,.27];
 const news={};
-function chances(x,v=live[x.k]){if(!ODDS||!locked()||!v||v.state==='post')return null;
+// Just after a touchdown, before the try: the score is about to move, nearly always by one. Returns the side that scored.
+function trying(x){const n=news[x.k],v=live[x.k];if(!n||!v||v.state!=='in'||v.brk||v.per!==n.per||v.sec!==n.sec||n.a.c!==v.c||n.a.r!==v.r||/kickoff|extra point|conversion|pat /i.test(v.play||''))return null;
+ return n.a.c-n.b.c===6&&n.a.r===n.b.r?'c':n.a.r-n.b.r===6&&n.a.c===n.b.c?'r':null}
+const TRY=[.04,.945,.015],kick=a=>a.map((_,d)=>TRY[0]*a[d]+TRY[1]*a[(d+9)%10]+TRY[2]*a[(d+8)%10]);
+function chances(x,v=live[x.k],t=trying(x)){if(!ODDS||!locked()||!v||v.state==='post')return null;
  let q=0,left=1;if(v.state==='in'){if(v.per>4||v.per===4&&v.brk)return null;q=v.brk?v.per:Math.max(v.per,1)-1;left=v.brk?1:Math.min(1,v.sec/900)}
  const add=m=>{const td=m/8.23*SHARE[q]*left,fg=td*.42,o=[];
   for(let d=0;d<10;d++){let p=0;for(let k=0;k<10;k++){const w=2*Math.PI*k/10,re=td*(.945*Math.cos(7*w)+.04*Math.cos(6*w)+.015*Math.cos(8*w)-1)+fg*(Math.cos(3*w)-1),im=td*(.945*Math.sin(7*w)+.04*Math.sin(6*w)+.015*Math.sin(8*w))+fg*Math.sin(3*w);p+=Math.exp(re)*Math.cos(im-w*d)}o.push(Math.max(0,p/10))}return o};
- const A=add(EXP[x.k][0]),B=add(EXP[x.k][1]),by={},at=(c,r)=>A[(c-v.c%10+10)%10]*B[(r-v.r%10+10)%10];
+ let A=add(EXP[x.k][0]),B=add(EXP[x.k][1]);if(t==='c')A=kick(A);if(t==='r')B=kick(B);
+ const by={},at=(c,r)=>A[(c-v.c%10+10)%10]*B[(r-v.r%10+10)%10];
  for(let r=0;r<10;r++)for(let c=0;c<10;c++){const o=S.sq[cell(x,c,r)];by[o]=(by[o]||0)+at(c,r)}
  return{q,at,by}}
 // The last score of the quarter, and whose odds it moved most. Shown only when someone moved 10 points or more.
 function breaking(x){const n=news[x.k],v=live[x.k];if(!n||!v||v.state!=='in'||v.brk||v.per!==n.per)return'';
- const at=z=>chances(x,{...z,state:'in',per:n.per,sec:n.sec,brk:false}),b=at(n.b),a=at(n.a);if(!a||!b)return'';
+ const at=(z,t)=>chances(x,{...z,state:'in',per:n.per,sec:n.sec,brk:false},t),b=at(n.b,null),a=at(n.a,trying(x));if(!a||!b)return'';
  const m=S.players.map(p=>({p,f:b.by[p.id]||0,t:a.by[p.id]||0})).sort((i,j)=>(j.t-j.f)-(i.t-i.f)),up=m[0],dn=m[m.length-1];
  if(Math.max(up.t-up.f,dn.f-dn.t)<.1)return'';
  const pts=n.a.c-n.b.c+n.a.r-n.b.r,kind=pts===3?'Field goal':pts===2?'Safety':pts>=6&&pts<=8?'Touchdown':'Score',side=(o,s,w)=>`<span><i aria-hidden="true">${s}</i>${esc(o.p.name)} ${w} from ${pct(o.f)||'0%'} to ${pct(o.t)||'0%'}</span>`;
@@ -141,8 +146,8 @@ function draw(){const L=locked(),{out,carry}=results();
  $('pot').textContent=money(sold()*3)+' pot';
  put('tabs',G.map((y,i)=>{const l=live[y.k],s=l?.state;return`<button data-g="${i}" aria-pressed="${i===g}">${y.n}<small class="${s==='in'?'on':''}">${s==='in'?`Live ${l.c}-${l.r}`:s==='post'?`Final ${l.c}-${l.r}`:y.t}</small></button>`}).join(''));
  put('bug',[[x.c,v?.c],[x.r,v?.r]].map(([n,s])=>`<div><span>${n}</span><b>${on?s:'0'}</b></div>`).join(''));
- const li=L&&v?.state==='in'?cell(x,v.c,v.r):-1,lp=P(S.sq[li]);
- put('now',!on?(L?`Kickoff ${x.t} Central`:`${100-sold()} squares left`):v.state==='post'?'Final score':`${esc(v.detail)}${li>=0?`. <em>${lp?esc(lp.name):'An unsold square'}</em> is winning now`:''}`);
+ const tr=trying(x),li=L&&v?.state==='in'?cell(x,v.c+(tr==='c'),v.r+(tr==='r')):-1,lp=P(S.sq[li]);
+ put('now',!on?(L?`Kickoff ${x.t} Central`:`${100-sold()} squares left`):v.state==='post'?'Final score':`${tr?'Touchdown':esc(v.detail)}${li>=0?`. ${tr?'If the extra point is good, ':''}<em>${lp?esc(lp.name):'An unsold square'}</em> ${tr?'will be winning':'is winning now'}`:''}`);
  const nw=ODDS?breaking(x):'',ne=$('news');if(ne._h!==nw){put('news',nw);ne.hidden=!nw;ne.classList.remove('in');if(nw){void ne.offsetWidth;ne.classList.add('in')}}
  const nx=mine.find(o=>!o.done)?.q;
  put('pay',mine.map(o=>`<div class="${o.done?'done':'nx'}">${Q[o.q]}${o.done?`<b>${o.p?esc(o.p.name):'Unsold'}</b>${o.a}-${o.b}<br>${o.p?money(o.amt):'rolls'}`:`<b>${money(o.base)}</b>${on&&o.q===nx?'Up next':'&nbsp;'}`}</div>`).join(''));
@@ -171,7 +176,7 @@ const person=(p,w)=>`<div class="ln${p.id===sel?' me':''}"><span>${esc(p.name)}<
 function read(ev){const m=ev.competitions[0],t=ev.status||m.status,n=c=>c.team.location;
  for(const x of G){const a=m.competitors.find(c=>n(c)===x.c),b=m.competitors.find(c=>n(c)===x.r);if(!a||!b)continue;
   const st=t.type.state,per=t.period||0,brk=/END_PERIOD|HALFTIME/.test(t.type.name);
-  live[x.k]={c:+a.score||0,r:+b.score||0,state:st,id:ev.id,home:a.homeAway==='home',per,brk,sec:(s=>s.length>1?+s[0]*60+ +s[1]:+s[0]||0)(String(t.displayClock||'0:00').split(':')),detail:t.type.shortDetail||t.type.detail||''};
+  live[x.k]={c:+a.score||0,r:+b.score||0,state:st,play:m.situation?.lastPlay?.type?.text,id:ev.id,home:a.homeAway==='home',per,brk,sec:(s=>s.length>1?+s[0]*60+ +s[1]:+s[0]||0)(String(t.displayClock||'0:00').split(':')),detail:t.type.shortDetail||t.type.detail||''};
   if(st==='pre')continue;
   for(let q=0;q<4;q++){if(!(st==='post'&&t.type.completed||per>q+1||per===q+1&&brk))continue;
    const sum=c=>(c.linescores||[]).length>q?c.linescores.slice(0,q+1).reduce((s,l)=>s+Number(l.value??l.displayValue),0):NaN,A=sum(a),B=sum(b);
